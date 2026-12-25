@@ -68,7 +68,7 @@ case "${1:-}" in
     [[ $owner =~ ^[a-z0-9][a-z0-9+.-]*$ ]] || exit 1
     target="$owner/mdviewer"
     curl -fsS --max-time 20 "https://api.launchpad.net/1.0/~$owner/+archive/ubuntu/mdviewer" |
-      python3 -c 'import sys,json; a=json.load(sys.stdin); sys.exit(0 if a.get("enabled") and a.get("private") is False else "Expected a public, enabled mdviewer PPA.")'
+      python3 -c 'import sys,json; a=json.load(sys.stdin); sys.exit(0 if a.get("publish") is True and a.get("private") is False and a.get("repository_format") == "Debian" else "Expected a public, enabled mdviewer PPA.")'
     policy=$(gh api "repos/$repo/environments/$environment/deployment-branch-policies" \
       --jq '.branch_policies | map(.type + ":" + .name) | join(",")')
     [[ $policy == branch:main ]] || { echo 'Expected the launchpad-ppa environment to allow only main.' >&2; exit 1; }
