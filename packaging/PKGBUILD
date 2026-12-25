@@ -1,0 +1,16 @@
+pkgname=mdviewer
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Read local Markdown files in rendered and raw views'
+arch=('any')
+url='https://github.com/KhudadadKhawari/MDViewer'
+license=('MIT')
+depends=('python>=3.10' 'python-cairo' 'python-markdown-it-py' 'tk')
+source=("$pkgname-$pkgver.tar.gz")
+# The CI builder appends the digest of the local git archive before makepkg.
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    sh packaging/install.sh "$pkgdir"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -4,7 +4,7 @@
 
 1. Sign in to the [Snap Store dashboard](https://snapcraft.io/account) using the Ubuntu One account that should own the listing. Complete the publisher profile and any agreements it shows.
 2. Register **mdviewer** in the [name registration form](https://snapcraft.io/register-snap). This is a permanent identifier. A public search cannot confirm availability. The display title is **MDViewer**. If the name is unavailable, change the packaging and rebuild before uploading.
-3. Open [Test and package](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml) on the reviewed main commit. Download the successful **mdviewer-snap-amd64** artifact, extract the ZIP and use the resulting .snap. The .deb artifact is a separate distribution. Neither workflow job uploads to the Snap Store.
+3. Open [Test and package](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml) on the reviewed main commit. Download the successful **mdviewer-snap-amd64** artifact, extract the ZIP and use the resulting .snap. Alternatively, use the tested .snap from the corresponding [GitHub release](https://github.com/KhudadadKhawari/MDViewer/releases). The GitHub workflows do not upload to the Snap Store.
 4. Install Snapcraft if needed with `sudo snap install snapcraft --classic`. Run `snapcraft login` as your normal user. Keep publisher credentials on your machine.
 
 ## Beta

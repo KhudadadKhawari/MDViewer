@@ -19,16 +19,18 @@ jobs:
       - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk python3-markdown-it python3-cairo python3-yaml desktop-file-utils xvfb xauth fonts-ubuntu
+          sudo apt-get install -y python3-tk python3-markdown-it python3-cairo python3-yaml desktop-file-utils xvfb xauth xdotool fonts-ubuntu
       - name: Check package files and viewer behavior
         run: |
           ./tools/check.sh
           xvfb-run -a -s '-screen 0 1920x1080x24' /usr/bin/python3 -m unittest -v
-      - name: Build and inspect the Debian package
+      - name: Build, install and test the Debian package
         run: |
           ./build-deb.sh
-          dpkg-deb -x mdview_*_all.deb "$RUNNER_TEMP/package"
-          "$RUNNER_TEMP/package/usr/bin/mdview" --version
+          sudo apt-get install -y ./mdview_*_all.deb
+          mdview --version
+          cmp example.md /usr/share/doc/mdview/example.md
+          xvfb-run -a -s '-screen 0 1600x1000x24' ./tools/smoke.sh mdview
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mdview-deb
@@ -58,4 +60,38 @@ jobs:
         with:
           name: mdviewer-snap-amd64
           path: ${{ steps.build.outputs.snap }}
+          if-no-files-found: error
+
+  native:
+    name: Package and test on ${{ matrix.distro }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: fedora
+            image: registry.fedoraproject.org/fedora:44
+            extension: rpm
+          - distro: arch
+            image: archlinux:base-devel
+            extension: pkg.tar.zst
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, install and open a sample in a fresh distribution
+        env:
+          DISTRO: ${{ matrix.distro }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          version=$(awk -F"'" '/^version:/ {print $2}' snap/snapcraft.yaml)
+          mkdir -p dist
+          git archive --prefix="mdviewer-$version/" -o "mdviewer-$version.tar.gz" HEAD
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out" \
+            "$IMAGE" bash /src/packaging/container.sh "$DISTRO"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mdviewer-${{ matrix.distro }}
+          path: dist/*.${{ matrix.extension }}
           if-no-files-found: error

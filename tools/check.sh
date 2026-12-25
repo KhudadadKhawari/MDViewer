@@ -18,6 +18,9 @@ values = {n.targets[0].id: n.value.value for n in app.body if isinstance(n, ast.
 assert values['VERSION'] == snap['version']
 assert values['APP'] == snap['title']
 assert 'Version: ' + snap['version'] in Path('build-deb.sh').read_text()
+spec = Path('packaging/mdviewer.spec').read_text().splitlines()
+assert next(line.split()[1] for line in spec if line.startswith('Version:')) == snap['version']
+assert 'pkgver=' + snap['version'] in Path('packaging/PKGBUILD').read_text().splitlines()
 assert snap['license'] == 'MIT' and Path('LICENSE').read_text().startswith('MIT License')
 assert snap['confinement'] == 'strict'
 assert 'Exec=' + snap['name'] + ' %f' in Path('snap/gui/mdviewer.desktop').read_text()

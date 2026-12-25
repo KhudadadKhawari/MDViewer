@@ -1,12 +1,22 @@
 # MDViewer
 
-A read-only Markdown viewer for Ubuntu and Debian. Switch between a formatted document and its Markdown source with **Ctrl+E**. Both views use the same in-memory copy. Files stay local, and MDViewer never writes to them.
+A read-only Markdown viewer for Linux. Switch between a formatted document and its Markdown source with **Ctrl+E**. Both views use the same in-memory copy. Files stay local, and MDViewer never writes to them.
+
+**[Download the latest release](https://github.com/KhudadadKhawari/MDViewer/releases/latest)** · [All versions](https://github.com/KhudadadKhawari/MDViewer/releases) · [Builds and tests](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml)
+
+| Distribution | Download 1.0.0 | Install from the download directory |
+| --- | --- | --- |
+| Ubuntu / Debian | [DEB](https://github.com/KhudadadKhawari/MDViewer/releases/download/v1.0.0/mdview_1.0.0_all.deb) | `sudo apt install ./mdview_1.0.0_all.deb` |
+| Fedora | [RPM](https://github.com/KhudadadKhawari/MDViewer/releases/download/v1.0.0/mdviewer-1.0.0-1.noarch.rpm) | `sudo dnf install ./mdviewer-1.0.0-1.noarch.rpm` |
+| Arch Linux | [Pacman package](https://github.com/KhudadadKhawari/MDViewer/releases/download/v1.0.0/mdviewer-1.0.0-1-any.pkg.tar.zst) | `sudo pacman -U ./mdviewer-1.0.0-1-any.pkg.tar.zst` |
+| Linux with snapd on x86-64 | [Local Snap](https://github.com/KhudadadKhawari/MDViewer/releases/download/v1.0.0/mdviewer_1.0.0_amd64.snap) | `sudo snap install --dangerous ./mdviewer_1.0.0_amd64.snap` |
+
+Choose one package. To verify the download, save [SHA256SUMS](https://github.com/KhudadadKhawari/MDViewer/releases/download/v1.0.0/SHA256SUMS) in the same folder and run `sha256sum --ignore-missing -c SHA256SUMS`. Check for your filename and **OK**. Native packages depend on Python 3.10 or later and distribution libraries. The local Snap is a standalone GitHub build. The `--dangerous` flag skips Snap Store signature verification. The Store name `mdview` belongs to a different project.
 
 ![A fictional astronomy guide open in MDViewer](store/screenshots/01-reading.png)
 
-## Try it on Ubuntu
+## Try it from source on Ubuntu
 
-The 1.0.0 build is being prepared for the Ubuntu App Center. The Snap Store name `mdview` belongs to a different application. Until this project publishes its first snap, run from source or build the Debian package.
 
 ```sh
 sudo apt install python3-tk python3-markdown-it python3-cairo
@@ -95,9 +105,15 @@ MDViewer draws button backgrounds with a large opaque center, caches icons for b
 
 Run `/usr/bin/python3 benchmark.py path/to/document.md` from the source directory. The benchmark opens a read-only test window. It measures loading and displaying the file after the viewer is constructed, then reports the median of three hover, theme and resize operations. Measurements include pending table layout work. Compare the same file on the same display. These timings measure Tk event processing and exclude desktop compositor latency.
 
-## Snap builds
+## Packaging and releases
 
-The [build workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml) runs the tests and builds packages on Ubuntu 24.04. It does not publish to any store. To build locally, set up [Snapcraft and a build provider](https://ubuntu.com/docs/snapcraft/8/tutorials/craft-a-snap/) and run `snapcraft pack` in the repository root. The snap command is `mdviewer`. The Debian package keeps the existing `mdview` command. Installing both can produce two launchers.
+The [build workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml) builds and tests each installable package, using Ubuntu 24.04 runners and separate Fedora 44 and Arch containers. The [release workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/release.yml) publishes those artifacts and their checksums to GitHub. Neither workflow uploads to a distribution store.
+
+To publish a new version, update the version in the viewer, package definitions and download links. Push to main, wait for all four jobs to pass, then run **Publish GitHub release** on main with the numeric run ID from the successful push. The workflow accepts only a matching main commit and creates its version tag. The [release notes template](packaging/release.md) includes install and verification instructions.
+
+### Snap builds
+
+To build locally, set up [Snapcraft and a build provider](https://ubuntu.com/docs/snapcraft/8/tutorials/craft-a-snap/) and run `snapcraft pack` in the repository root. The snap command is `mdviewer`. The Debian package keeps the existing `mdview` command. Installing both can produce two launchers.
 
 The strictly confined snap uses Tk through X11 or XWayland. Use ordinary files in your home folder. Hidden folders and removable drives may not be accessible. The reader never edits a document.
 

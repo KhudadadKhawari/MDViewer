@@ -1,11 +1,12 @@
 #!/bin/sh
-# Run only on an isolated test display with the local snap already installed.
+# Run only on an isolated test display with an installed package.
 set -eu
 cd "$(dirname "$0")/.."
 sample=$(mktemp "$HOME/sky-guide-XXXXXX.md")
 trap 'rm -f "$sample"' EXIT
 cp example.md "$sample"
-timeout 45s snap run mdviewer "$sample" &
+if [ "$#" -eq 0 ]; then set -- snap run mdviewer; fi
+timeout 45s "$@" "$sample" &
 app=$!
 # xdotool searches the legacy WM_NAME, where X11 can misencode the em dash.
 # Match the unique filename and the app name without assuming a text encoding.
