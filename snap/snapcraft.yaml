@@ -1,0 +1,51 @@
+name: mdview-reader
+title: MDView Reader
+base: core24
+version: '1.0.0'
+summary: Read local Markdown files, switch views and copy table columns
+description: |
+  Open a Markdown file and read it as a formatted document or as source.
+  Jump to headings, find a phrase, zoom in and switch between light and dark
+  themes. MDView Reader opens files read-only and works offline.
+
+  Long table cells wrap to fit the window. On narrow screens each row becomes
+  a group of labeled fields. Copy a cell, a row, a column or a whole table
+  without copying the line breaks added for display.
+
+  Press Ctrl+O to open a file, Ctrl+E to switch views or Ctrl+F to search.
+  Right-click a table for selection and copy options.
+license: MIT
+grade: stable
+confinement: strict
+icon: snap/gui/mdview-reader.png
+website: https://github.com/KhudadadKhawari/mdview-reader
+source-code: https://github.com/KhudadadKhawari/mdview-reader
+issues: https://github.com/KhudadadKhawari/mdview-reader/issues
+contact: https://github.com/KhudadadKhawari/mdview-reader/issues
+
+apps:
+  mdview-reader:
+    command: bin/mdview-reader
+    plugs: [desktop, x11, home]
+    environment:
+      PYTHONPATH: $SNAP/usr/lib/python3/dist-packages:$SNAP/usr/lib/python3.12:$SNAP/usr/lib/python3.12/lib-dynload
+      TK_LIBRARY: $SNAP/usr/share/tcltk/tk8.6
+      TCL_LIBRARY: $SNAP/usr/share/tcltk/tcl8.6
+      XLOCALEDIR: $SNAP/usr/share/X11/locale
+      FONTCONFIG_FILE: $SNAP/etc/mdview-fonts.conf
+
+parts:
+  reader:
+    plugin: nil
+    source: .
+    override-build: |
+      install -Dm755 snap/launch "$CRAFT_PART_INSTALL/bin/mdview-reader"
+      install -Dm644 snap/fonts.conf "$CRAFT_PART_INSTALL/etc/mdview-fonts.conf"
+      install -Dm644 -t "$CRAFT_PART_INSTALL/lib/mdview" mdview.py example.md LICENSE
+    stage-packages:
+      - python3-tk
+      - python3-markdown-it
+      - python3-cairo
+      - libx11-data
+      - fonts-ubuntu
+      - fonts-dejavu-core

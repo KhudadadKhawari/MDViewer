@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.deb
+*.snap
+*.assert
+*.zip
+*.log
+*.partial
+.env*
+.venv/
+.idea/
+.vscode/
+prime/
+stage/
+parts/
+.snapcraft/
+snap/.snapcraft/

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# core24 includes Python 3.12. Ignore the current directory and user packages.
+exec /usr/bin/python3 -sPB "$SNAP/lib/mdview/mdview.py" "$@"

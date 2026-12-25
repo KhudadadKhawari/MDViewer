@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=MDView Reader
+Comment=Read local Markdown files and switch between rendered and raw text
+Exec=mdview-reader %f
+Icon=${SNAP}/meta/gui/mdview-reader.png
+Terminal=false
+Categories=Office;Viewer;
+Keywords=Markdown;Reader;Preview;Text;
+MimeType=text/markdown;text/x-markdown;
+StartupNotify=false
+StartupWMClass=MDView
