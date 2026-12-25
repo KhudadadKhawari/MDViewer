@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 # Desktop launchers contain the literal SNAP variable until snapd installs them.
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-sed 's|${SNAP}|/snap/mdview-reader/current|g' snap/gui/mdview-reader.desktop > "$dir/mdview-reader.desktop"
-desktop-file-validate mdview.desktop "$dir/mdview-reader.desktop"
+sed 's|${SNAP}|/snap/mdviewer/current|g' snap/gui/mdviewer.desktop > "$dir/mdviewer.desktop"
+desktop-file-validate mdview.desktop "$dir/mdviewer.desktop"
 /usr/bin/python3 - <<'PY'
 import ast
 from pathlib import Path
@@ -20,7 +20,7 @@ assert values['APP'] == snap['title']
 assert 'Version: ' + snap['version'] in Path('build-deb.sh').read_text()
 assert snap['license'] == 'MIT' and Path('LICENSE').read_text().startswith('MIT License')
 assert snap['confinement'] == 'strict'
-assert 'Exec=' + snap['name'] + ' %f' in Path('snap/gui/mdview-reader.desktop').read_text()
+assert 'Exec=' + snap['name'] + ' %f' in Path('snap/gui/mdviewer.desktop').read_text()
 assert len(snap['summary']) <= 78
 def size(p):
     data = p.read_bytes()

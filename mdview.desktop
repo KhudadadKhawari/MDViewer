@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=MDView Reader
+Name=MDViewer
 Comment=Read Markdown in rendered or raw view
 Exec=mdview %f
 Icon=mdview
@@ -8,4 +8,4 @@ Terminal=false
 Categories=Office;Viewer;
 MimeType=text/markdown;text/x-markdown;
 StartupNotify=false
-StartupWMClass=MDView
+StartupWMClass=MDViewer

@@ -1,12 +1,12 @@
-name: mdview-reader
-title: MDView Reader
+name: mdviewer
+title: MDViewer
 base: core24
 version: '1.0.0'
 summary: Read local Markdown files, switch views and copy table columns
 description: |
   Open a Markdown file and read it as a formatted document or as source.
   Jump to headings, find a phrase, zoom in and switch between light and dark
-  themes. MDView Reader opens files read-only and works offline.
+  themes. MDViewer opens files read-only and works offline.
 
   Long table cells wrap to fit the window. On narrow screens each row becomes
   a group of labeled fields. Copy a cell, a row, a column or a whole table
@@ -17,15 +17,15 @@ description: |
 license: MIT
 grade: stable
 confinement: strict
-icon: snap/gui/mdview-reader.png
-website: https://github.com/KhudadadKhawari/mdview-reader
-source-code: https://github.com/KhudadadKhawari/mdview-reader
-issues: https://github.com/KhudadadKhawari/mdview-reader/issues
-contact: https://github.com/KhudadadKhawari/mdview-reader/issues
+icon: snap/gui/mdviewer.png
+website: https://github.com/KhudadadKhawari/MDViewer
+source-code: https://github.com/KhudadadKhawari/MDViewer
+issues: https://github.com/KhudadadKhawari/MDViewer/issues
+contact: https://github.com/KhudadadKhawari/MDViewer/issues
 
 apps:
-  mdview-reader:
-    command: bin/mdview-reader
+  mdviewer:
+    command: bin/mdviewer
     plugs: [desktop, x11, home]
     environment:
       PYTHONPATH: $SNAP/usr/lib/python3/dist-packages:$SNAP/usr/lib/python3.12:$SNAP/usr/lib/python3.12/lib-dynload
@@ -39,7 +39,7 @@ parts:
     plugin: nil
     source: .
     override-build: |
-      install -Dm755 snap/launch "$CRAFT_PART_INSTALL/bin/mdview-reader"
+      install -Dm755 snap/launch "$CRAFT_PART_INSTALL/bin/mdviewer"
       install -Dm644 snap/fonts.conf "$CRAFT_PART_INSTALL/etc/mdview-fonts.conf"
       install -Dm644 -t "$CRAFT_PART_INSTALL/lib/mdview" mdview.py example.md LICENSE
     stage-packages:

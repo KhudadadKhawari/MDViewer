@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""MDView Reader: a local, read-only Markdown viewer."""
+"""MDViewer: a local, read-only Markdown viewer."""
 import argparse
 import base64
 import io
@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 import cairo
 from markdown_it import MarkdownIt
 
-APP = 'MDView Reader'
+APP = 'MDViewer'
 VERSION = '1.0.0'
 # Size in monospace characters so zoom and display scaling move the breakpoint.
 MIN_PROSE_CHARS = 28
@@ -1629,7 +1629,7 @@ def main():
     parser.add_argument('--raw', action='store_true', help='show Markdown source')
     parser.add_argument('--version', action='version', version=f'{APP} {VERSION}')
     args = parser.parse_args()
-    root = tk.Tk(className='MDView')
+    root = tk.Tk(className='MDViewer')
     root.title(APP)
     root.geometry('1060x740')
     root.minsize(490, 360)

@@ -13,7 +13,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('document', type=Path, nargs='?', default=Path(__file__).with_name('example.md'))
     args = parser.parse_args()
-    root = tk.Tk(className='MDView')
+    root = tk.Tk(className='MDViewer')
     root.geometry('1060x740')
     viewer = Viewer(root)
 
@@ -26,7 +26,7 @@ def main():
         root.update()
         return round(1000 * (perf_counter() - start), 1)
 
-    print(f'MDView {VERSION} — milliseconds')
+    print(f'MDViewer {VERSION} — milliseconds')
     print('Open and display', measure(lambda: viewer.open_path(args.document)))
     actions = [
         ('Button hover', lambda i: viewer.open_button.state(['active' if i % 2 else '!active'])),

@@ -19,7 +19,7 @@ Package: mdview
 Version: 1.0.0
 Architecture: all
 Installed-Size: $size
-Maintainer: MDView Reader maintainers <54738188+KhudadadKhawari@users.noreply.github.com>
+Maintainer: MDViewer maintainers <54738188+KhudadadKhawari@users.noreply.github.com>
 Section: utils
 Priority: optional
 Depends: python3 (>= 3.10), python3-tk, python3-markdown-it, python3-cairo

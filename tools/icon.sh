@@ -12,5 +12,5 @@ surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 512, 512)
 bounds = Rsvg.Rectangle()
 bounds.width = bounds.height = 512
 icon.render_document(cairo.Context(surface), bounds)
-surface.write_to_png('snap/gui/mdview-reader.png')
+surface.write_to_png('snap/gui/mdviewer.png')
 PY

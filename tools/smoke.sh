@@ -5,9 +5,9 @@ cd "$(dirname "$0")/.."
 sample=$(mktemp "$HOME/sky-guide-XXXXXX.md")
 trap 'rm -f "$sample"' EXIT
 cp example.md "$sample"
-timeout 45s snap run mdview-reader "$sample" &
+timeout 45s snap run mdviewer "$sample" &
 app=$!
-window=$(timeout 35s xdotool search --sync --onlyvisible --name "$(basename "$sample") — MDView Reader" | head -1)
+window=$(timeout 35s xdotool search --sync --onlyvisible --name "$(basename "$sample") — MDViewer" | head -1)
 test -n "$window"
 xdotool windowfocus --sync "$window"
 xdotool key ctrl+e

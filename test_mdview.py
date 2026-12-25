@@ -306,7 +306,7 @@ class ScrollingTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.root = tk.Tk(className='MDView')
+        cls.root = tk.Tk(className='MDViewer')
         cls.root.geometry('880x640')
         cls.viewer = Viewer(cls.root)
         cls.text = cls.viewer.text

@@ -20,7 +20,7 @@ def capture():
         raise SystemExit('Run tools/screenshots.sh to create a private display.')
     out = ROOT / 'store' / 'screenshots'
     out.mkdir(parents=True, exist_ok=True)
-    root = tk.Tk(className='MDView')
+    root = tk.Tk(className='MDViewer')
     root.geometry('1440x900+0+0')
     view = Viewer(root)
     root.update()
