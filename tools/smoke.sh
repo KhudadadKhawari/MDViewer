@@ -7,8 +7,16 @@ trap 'rm -f "$sample"' EXIT
 cp example.md "$sample"
 timeout 45s snap run mdviewer "$sample" &
 app=$!
-window=$(timeout 35s xdotool search --sync --onlyvisible --name "$(basename "$sample") — MDViewer" | head -1)
-test -n "$window"
+# xdotool searches the legacy WM_NAME, where X11 can misencode the em dash.
+# Match the unique filename and the app name without assuming a text encoding.
+pattern="^$(basename "$sample" .md)[.]md.*MDViewer$"
+window=$(timeout 35s xdotool search --sync --onlyvisible --name "$pattern" | head -1)
+if [ -z "$window" ]; then
+    echo 'The sample did not open in MDViewer.' >&2
+    xdotool search --onlyvisible --name '.*' getwindowname %@ >&2 || true
+    exit 1
+fi
+xdotool getwindowname "$window"
 xdotool windowfocus --sync "$window"
 xdotool key ctrl+e
 xdotool key ctrl+t

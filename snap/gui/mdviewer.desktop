@@ -9,4 +9,4 @@ Categories=Office;Viewer;
 Keywords=Markdown;Reader;Preview;Text;
 MimeType=text/markdown;text/x-markdown;
 StartupNotify=false
-StartupWMClass=MDViewer
+StartupWMClass=Mdviewer

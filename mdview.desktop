@@ -8,4 +8,4 @@ Terminal=false
 Categories=Office;Viewer;
 MimeType=text/markdown;text/x-markdown;
 StartupNotify=false
-StartupWMClass=MDViewer
+StartupWMClass=Mdviewer
