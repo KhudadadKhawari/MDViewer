@@ -27,7 +27,7 @@ case "$1" in
 esac
 # Install the built package with its native package manager before smoke testing.
 mdview --version
-cmp /src/example.md /usr/share/doc/mdview/example.md
+cmp /src/example.md /usr/share/mdviewer/example.md
 export DISPLAY=:99
 Xvfb "$DISPLAY" -screen 0 1600x1000x24 -nolisten tcp &
 display_pid=$!
@@ -38,3 +38,20 @@ for i in {1..50}; do
 done
 xdotool getdisplaygeometry
 sh /src/tools/smoke.sh mdview
+# Exercise the installed resource path and Tk 8/9 non-BMP text indexing.
+python3 - <<'PY'
+import runpy
+import tkinter as tk
+
+app = runpy.run_path('/usr/bin/mdview')
+root = tk.Tk()
+root.withdraw()
+viewer = app['Viewer'](root)
+viewer.safe_open = viewer.open_path
+viewer.example()
+assert viewer.path.name == 'example.md' and viewer.has_tables
+probe = tk.Text(root)
+probe.insert('1.0', '🌲A')
+assert probe.index('end-1c') == f"1.{app['tk_length']('🌲A')}"
+root.destroy()
+PY

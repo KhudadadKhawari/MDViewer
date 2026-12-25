@@ -210,8 +210,8 @@ def wrap_cell(value, limit, glyph):
 
 
 def tk_length(value):
-    """Text indices on Ubuntu's Tk 8.6 count UTF-16 units."""
-    return len(value) if value.isascii() else len(value.encode('utf-16-le')) // 2
+    """Tk 8.6 counts UTF-16 units. Tk 9 counts Unicode code points."""
+    return len(value) if tk.TclVersion >= 9 or value.isascii() else len(value.encode('utf-16-le')) // 2
 
 
 class TableLayout:
@@ -304,7 +304,7 @@ class DocumentSelection:
             if y == line:
                 units = max(0, x - left)
                 part = value[start:end]
-                if not part.isascii():
+                if tk.TclVersion < 9 and not part.isascii():
                     units = len(part.encode('utf-16-le')[:2*units].decode('utf-16-le', 'ignore'))
                 return min(start + units, end)
             if y > line:
@@ -698,7 +698,7 @@ class Viewer(ttk.Frame):
 
     def example(self):
         local = Path(__file__).resolve()
-        path = Path('/usr/share/doc/mdview/example.md') if local == Path('/usr/bin/mdview') else local.with_name('example.md')
+        path = Path('/usr/share/mdviewer/example.md') if local == Path('/usr/bin/mdview') else local.with_name('example.md')
         self.safe_open(path)
 
     def create_search(self):
@@ -1385,7 +1385,7 @@ class Viewer(ttk.Frame):
         # avoids thousands of tiny writes to the live Tk text buffer.
         parts, labels, stripes = [], [], []
         separator = '\t' if side_by_side else '\n'
-        label_lengths = [len(name.encode('utf-16-le')) // 2 for name in names]
+        label_lengths = [tk_length(name) for name in names]
         for i, row in enumerate(rows[1:]):
             start = line
             self.blocks.append((line, source_lines[i+1]))
@@ -1417,8 +1417,8 @@ class Viewer(ttk.Frame):
                         break
                     a, b = max(hit.start(), start), min(hit.end(), end)
                     if a < b:
-                        left = offset + len(value[start:a].encode('utf-16-le')) // 2
-                        right = left + len(value[a:b].encode('utf-16-le')) // 2
+                        left = offset + tk_length(value[start:a])
+                        right = left + tk_length(value[a:b])
                         ranges.extend((f'{line}.{left}', f'{line}.{right}'))
                 if len(ranges) > 2:
                     yield tuple(ranges)

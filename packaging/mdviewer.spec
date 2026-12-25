@@ -27,3 +27,4 @@ sh packaging/install.sh "%{buildroot}"
 %{_datadir}/applications/mdview.desktop
 %{_datadir}/icons/hicolor/scalable/apps/mdview.svg
 %{_datadir}/doc/mdview/
+%{_datadir}/mdviewer/
