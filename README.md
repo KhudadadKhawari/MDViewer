@@ -15,8 +15,11 @@ Choose one package. To verify the download, save [SHA256SUMS](https://github.com
 
 ![A fictional astronomy guide open in MDViewer](store/screenshots/01-reading.png)
 
-## Try it from source on Ubuntu
+## Ubuntu APT updates
 
+[Launchpad PPA setup and release instructions](packaging/launchpad.md) cover Ubuntu 22.04, 24.04 and 26.04 LTS. The package name stays `mdview` for upgrades. Until a package is published for your series on Launchpad, use the DEB above.
+
+## Try it from source on Ubuntu
 
 ```sh
 sudo apt install python3-tk python3-markdown-it python3-cairo
@@ -107,7 +110,7 @@ Run `/usr/bin/python3 benchmark.py path/to/document.md` from the source director
 
 ## Packaging and releases
 
-The [build workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml) builds and tests each installable package, using Ubuntu 24.04 runners and separate Fedora 44 and Arch containers. The [release workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/release.yml) publishes those artifacts and their checksums to GitHub. Neither workflow uploads to a distribution store.
+The [build workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/build.yml) builds and tests each installable package, using Ubuntu 24.04 runners and separate Fedora 44 and Arch containers. The [release workflow](https://github.com/KhudadadKhawari/MDViewer/actions/workflows/release.yml) publishes those artifacts and their checksums to GitHub. After a GitHub release, the optional Launchpad workflow submits signed Ubuntu source packages if the maintainer has enabled it. Snap Store publication remains separate.
 
 To publish a new version, update the version in the viewer, package definitions and download links. Push to main, wait for all four jobs to pass, then run **Publish GitHub release** on main with the numeric run ID from the successful push. The workflow accepts only a matching main commit and creates its version tag. The [release notes template](packaging/release.md) includes install and verification instructions.
 

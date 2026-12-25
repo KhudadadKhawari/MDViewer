@@ -18,3 +18,14 @@ snap/.snapcraft/
 *.rpm
 *.pkg.tar.zst
 dist/
+# Local Debian package builds
+/debian/.debhelper/
+/debian/mdview/
+/debian/files
+/debian/*.substvars
+/debian/debhelper-build-stamp
+*.changes
+*.buildinfo
+*.dsc
+*.orig.tar.*
+*.debian.tar.*
