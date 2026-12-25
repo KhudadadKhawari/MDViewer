@@ -13,6 +13,8 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
     timeout-minutes: 10
     concurrency:
       group: mdviewer-github-release
@@ -41,6 +43,7 @@ jobs:
             gh run download "$RUN_ID" --name "$artifact" --dir dist
           done
       - name: Check filenames, generate checksums and publish
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.build_run }}
@@ -63,3 +66,12 @@ jobs:
           for file in "${files[@]}" SHA256SUMS; do assets+=("dist/$file"); done
           gh release create "v$version" --target "$GITHUB_SHA" --latest \
             --title "MDViewer $version" --notes-file "$RUNNER_TEMP/notes.md" "${assets[@]}"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+  launchpad:
+    if: vars.PPA_TARGET != ''
+    needs: release
+    uses: ./.github/workflows/ppa.yml
+    with:
+      release_tag: ${{ needs.release.outputs.tag }}
+      publish: true

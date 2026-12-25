@@ -1,0 +1,170 @@
+name: Launchpad PPA
+on:
+  push:
+    branches: [main]
+    paths: ['debian/**', 'tools/ppa/**', '.github/workflows/ppa.yml']
+  pull_request:
+    paths: ['debian/**', 'tools/ppa/**', '.github/workflows/ppa.yml']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published GitHub release tag, e.g. v1.0.0
+        required: true
+        type: string
+      series:
+        description: Ubuntu series (use one for a partial retry)
+        type: choice
+        options: [all, jammy, noble, resolute]
+        default: all
+      revision:
+        description: PPA revision (increase to replace an accepted version)
+        type: string
+        default: '1'
+      publish:
+        description: Sign and submit to Launchpad after all checks pass
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
+      publish:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.resolve.outputs.commit }}
+      series: ${{ steps.resolve.outputs.series }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: resolve
+        name: Resolve the exact app source and release targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          SERIES: ${{ inputs.series || 'all' }}
+          REV: ${{ inputs.revision || '1' }}
+          PUBLISH: ${{ inputs.publish }}
+          TARGET: ${{ vars.PPA_TARGET }}
+        run: |
+          set -euo pipefail
+          [[ "$REV" =~ ^[1-9][0-9]{0,4}$ ]]
+          case "$SERIES" in
+            all) echo 'series=["jammy","noble","resolute"]' >> "$GITHUB_OUTPUT" ;;
+            jammy|noble|resolute) echo "series=[\"$SERIES\"]" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$PUBLISH" == true ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && -n "$TAG" && "$GITHUB_REPOSITORY" == KhudadadKhawari/MDViewer ]]
+            if [[ ! "$TARGET" =~ ^[a-z0-9][a-z0-9+.-]*/[a-z0-9][a-z0-9+.-]*$ ]]; then
+              echo 'Set up Launchpad and the PPA_TARGET variable first. See packaging/launchpad.md.' >&2
+              exit 1
+            fi
+          fi
+          commit=$GITHUB_SHA
+          if [[ -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" |
+              jq -e --arg tag "$TAG" '.tag_name == $tag and (.draft or .prerelease | not)'
+            commit=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+            git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Building MDViewer from $commit" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        series: ${{ fromJSON(needs.prepare.outputs.series) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Create the source package and rebuild it on the target Ubuntu series
+        env:
+          SERIES: ${{ matrix.series }}
+          REV: ${{ inputs.revision || '1' }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends dpkg-dev debhelper
+          tools/ppa/source.sh "$SERIES" "$REV" "$COMMIT" "$RUNNER_TEMP/source"
+          docker run --rm -v "$RUNNER_TEMP/source:/source:ro" \
+            -v "$PWD/tools/ppa/test.sh:/test.sh:ro" "ubuntu:$SERIES" bash /test.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ppa-${{ matrix.series }}
+          path: ${{ runner.temp }}/source/
+          if-no-files-found: error
+          retention-days: 14
+
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ppa-*
+          path: bundles
+          merge-multiple: false
+      - name: Verify each source upload using a disposable signing key
+        env:
+          SERIES: ${{ inputs.series || 'all' }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends devscripts gnupg
+          for series in ${SERIES/all/jammy noble resolute}; do
+            test -d "bundles/ppa-$series"
+            grep -Fx "Distribution: $series" "bundles/ppa-$series/"*.changes
+          done
+          tools/ppa/sign.sh test bundles
+
+  upload:
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'KhudadadKhawari/MDViewer'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: launchpad-ppa
+    concurrency: launchpad-mdviewer
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ppa-*
+          path: bundles
+          merge-multiple: false
+      - name: Install the uploader
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends devscripts dput gnupg
+      - name: Sign and submit the tested source packages
+        env:
+          PPA_TARGET: ${{ vars.PPA_TARGET }}
+          PPA_FINGERPRINT: ${{ vars.PPA_FINGERPRINT }}
+          PPA_PRIVATE_KEY: ${{ secrets.PPA_PRIVATE_KEY }}
+          PPA_PASSPHRASE: ${{ secrets.PPA_PASSPHRASE }}
+        run: tools/ppa/sign.sh upload bundles

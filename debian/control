@@ -1,0 +1,18 @@
+Source: mdview
+Section: utils
+Priority: optional
+Maintainer: MDViewer maintainers <54738188+KhudadadKhawari@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/KhudadadKhawari/MDViewer
+Vcs-Git: https://github.com/KhudadadKhawari/MDViewer.git
+Vcs-Browser: https://github.com/KhudadadKhawari/MDViewer
+
+Package: mdview
+Architecture: all
+Depends: ${misc:Depends}, python3 (>= 3.10), python3-cairo, python3-markdown-it, python3-tk
+Description: graphical Markdown reader with formatted and raw views
+ MDViewer opens local Markdown documents read-only. It provides a heading
+ outline, text search, light and dark themes and adjustable zoom. Tables
+ adapt to the available width and support selecting rows and columns.
